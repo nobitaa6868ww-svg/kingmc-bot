@@ -6,13 +6,11 @@ const {
 const { startMC, requestGame } = require('./mcBot');
 const { buildStatsEmbed, buildBalEmbed, buildOrderEmbed, buildAHEmbed } = require('./embedBuilder');
 
-// ---- Express giữ Render không ngủ ----
 const app = express();
 const PORT = process.env.PORT || 3000;
 app.get('/', (req, res) => res.send('KingMC Bot đang chạy!'));
 app.listen(PORT, () => console.log(`[HTTP] Listening on ${PORT}`));
 
-// ---- Discord Bot ----
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 const commands = [
@@ -37,14 +35,12 @@ const commands = [
     .addStringOption(o => o.setName('item').setDescription('Tên item').setRequired(true))
 ].map(c => c.toJSON());
 
-// Cooldown chống spam (5 giây/người)
 const cooldowns = new Map();
 
 client.once('ready', async () => {
   console.log(`[Discord] Đã đăng nhập: ${client.user.tag}`);
   const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
 
-  // ĐĂNG KÝ GLOBAL → dùng cho mọi server Discord bot được mời vào
   await rest.put(
     Routes.applicationCommands(process.env.CLIENT_ID),
     { body: commands }
@@ -55,7 +51,6 @@ client.once('ready', async () => {
 client.on('interactionCreate', async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
 
-  // Cooldown
   const uid = interaction.user.id;
   const now = Date.now();
   const last = cooldowns.get(uid) || 0;
